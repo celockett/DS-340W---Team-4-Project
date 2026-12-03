@@ -6,7 +6,7 @@ AI-Powered Accessibility Detection and Route Recommendation on Penn State's Camp
 
 # Launch the Live AccessAI Application
 
-https://ds-340w---team-4-project-eqnsevs7h4uwqbqoeuerxf.streamlit.app/
+https://ds-340w---team-4-project-agljp9l2a6qzgn6mjnd89m.streamlit.app/
 
 ## Project Overview
 
