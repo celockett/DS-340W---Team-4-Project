@@ -10,7 +10,7 @@ https://ds-340w---team-4-project-eqnsevs7h4uwqbqoeuerxf.streamlit.app/
 
 ## Project Overview
 
-AccessAI is an accessibility-focused navigation project designed to help users of different mobility disability groups identify sidewalk barriers and explore routes across Penn State's campus. The project combines computer vision, manually labeled sidewalk imagery, campus sidewalk network data, and accessibility-aware routing.
+AccessAI is an accessibility-focused navigation project designed to help users of different mobility needs identify sidewalk barriers and explore routes across Penn State's campus. The project combines computer vision, manually labeled sidewalk imagery, campus sidewalk network data, and accessibility-aware routing.
 
 The application allows users to select a mobility profile and route preferences, then compares possible paths using accessibility-related information about the sidewalk network.
 
@@ -50,6 +50,17 @@ Model evaluation uses 71 manually labeled Penn State campus sidewalk images. The
 
 The campus routing component uses sidewalk segment and node information, along with associated accessibility data and imagery.
 
+The routing network represents a selected Penn State campus area and consists of:
+- 61 pedestrian network segments
+
+- 34 network nodes
+
+- 20 building entrances
+
+- 71 sidewalk photographs associated with the network segments
+
+The photo-to-segment associations are manually defined in data/segments.csv. A photograph may be associated with multiple sidewalk segments.
+
 ## Model Evaluation
 
 The DINOv2 classifier was evaluated by comparing its predictions against manual labels for the 71-image dataset.
@@ -64,13 +75,82 @@ Evaluation includes:
 
 - Comparisons of selected accessibility-related labels and prediction scores.
 
-Evaluation limitations: The datset is relatively small, and some conditions have very few positive examples or no positive examples. Metrics for conditions without positive examples are undefined. Exploratory threshold selection on the same evaluation dataset should not be interpreted as independent validation or evidence of generalization to new images.
+Evaluation limitations: The dataset is relatively small, and some conditions have very few positive examples or no positive examples. Metrics for conditions without positive examples are undefined. Exploratory threshold selection on the same evaluation dataset should not be interpreted as independent validation or evidence of generalization to new images.
 
 ## Routing
 
 AccessAI uses Dijkstra-based algorithms to calculate routes through the campus sidewalk network. The routing implementation includes standard routing comparisons and accessibility-focused approaches that incorporate sidewalk conditions and mobility-related preferences.
 
 The project includes route comparisons and network connectivity analysis, including an analysis of network connectivity after excluding stair segments.
+
+The active accessibility-aware routing implementation is located in routing/algorithms/dijkstra_dinov2_reduced_both.py. Although the model predicts 13 sidewalk conditions, the routing algorithm incorporates seven predicted conditions: brick/cobblestone, bumpy, cracks, height differences, sand/gravel, uneven/slanted surfaces, and very broken surfaces.
+
+## Reproducibility
+
+The following steps describe how to regenerate the photo-level and segment-level prediction files.
+
+### Requirements
+
+- Python 3.10 environment with dependencies installed from requirements.txt
+
+- PyTorch and torchvision
+
+- DINOv2 source code included in the repository
+
+- Pretrained DINOv2 weights
+
+- Fine-tuned AccessAI classification checkpoint
+
+- The 71 sidewalk photographs
+
+### Required Files
+
+The following files are required for prediction generation:
+
+- data/manual_labels.csv
+
+- data/segments.csv
+
+- dinov2_vitb14_reg4_pretrain.pth
+
+- notebooks/models/validated-dino-cls-b-surfaceproblem-tags-best.pth
+
+- results/
+
+The sidewalk photographs should be placed in data/sidewalk_photos/ by default. Alternatively a custom image directory can be specified using the ACCESSAI_IMAGE_DIR environment variable.
+
+### Environment Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+### Step 1: Generate Photo-Level Predictions
+
+Run:
+
+```bash
+python notebooks/predict_accessai.py
+```
+
+**Output:** `results/accessai_model_predictions.csv`
+
+### Step 2: Generate Segment-Level Predictions
+
+Run:
+
+```bash
+python notebooks/generate_segment_predictions.py
+```
+
+**Output:** `results/accessai_segment_predictions.csv`
+
+### Step 3: Run the Application
+
+Launch the Streamlit application:
+```bash
+streamlit run app.py
+```
 
 ## Project Status
 

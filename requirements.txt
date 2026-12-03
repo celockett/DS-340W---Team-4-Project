@@ -1,6 +1,21 @@
-streamlit
-pandas
-folium
-streamlit-folium
-Pillow
-requests
+
+streamlit==1.65.0
+pandas==2.3.3
+folium==0.20.0
+streamlit-folium==0.26.2
+Pillow==12.3.0
+requests==2.34.2
+
+# DINOv2 inference
+torch==2.0.0
+torchvision==0.15.0
+
+# DINOv2 supporting dependencies
+omegaconf
+torchmetrics==0.10.3
+fvcore
+iopath
+
+# Model evaluation
+scikit-learn==1.7.2
+numpy==1.26.4

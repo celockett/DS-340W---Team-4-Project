@@ -14,10 +14,15 @@ ROOT = Path(__file__).resolve().parent.parent
 if not torch.cuda.is_available():
     os.environ["XFORMERS_DISABLED"] = "1"
 
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "dinov2"))
 from dinov2.models.vision_transformer import vit_base
 
-IMAGE_DIR = Path.home() / "Downloads" / "Sidewalk Photos"
+IMAGE_DIR = Path(
+    os.environ.get(
+        "ACCESSAI_IMAGE_DIR",
+        ROOT / "data" / "sidewalk_photos"
+    )
+)
 PRETRAINED = ROOT / "dinov2_vitb14_reg4_pretrain.pth"
 CHECKPOINT = ROOT / "notebooks/models/validated-dino-cls-b-surfaceproblem-tags-best.pth"
 OUTPUT = ROOT / "results/accessai_model_predictions.csv"
@@ -65,6 +70,15 @@ class Classifier(nn.Module):
     def forward(self, x):
         x = self.transformer(x)
         return self.classifier(self.transformer.norm(x))
+
+if not IMAGE_DIR.is_dir():
+    raise FileNotFoundError(f"Image directory not found: {IMAGE_DIR}")
+
+if not PRETRAINED.is_file():
+    raise FileNotFoundError(f"Pretrained weights not found: {PRETRAINED}")
+
+if not CHECKPOINT.is_file():
+    raise FileNotFoundError(f"Fine-tuned checkpoint not found: {CHECKPOINT}")
 
 device = torch.device("cpu")
 
