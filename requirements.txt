@@ -7,8 +7,13 @@ Pillow==12.3.0
 requests==2.34.2
 
 # DINOv2 inference
-torch==2.0.0
-torchvision==0.15.0
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.0.0+cpu; platform_system == "Linux"
+torchvision==0.15.1+cpu; platform_system == "Linux"
+
+torch==2.0.0; platform_system == "Darwin"
+torchvision==0.15.1; platform_system == "Darwin"
 
 # DINOv2 supporting dependencies
 omegaconf
